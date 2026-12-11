@@ -1,28 +1,22 @@
-# TRIORBIT — un jeu TRIO COMMUNICATION
+# Jeux mobiles TRIO COMMUNICATION
 
-Jeu d'arcade mobile : une bille tourne sur **3 anneaux**. Touchez à **gauche** pour l'anneau intérieur et à **droite** pour l'extérieur. Évitez les barrières, ramassez les gemmes. Chaque niveau va plus vite et ajoute de nouveaux obstacles.
+Deux prototypes jouables, gratuits avec achats intégrés et abonnement Premium, en 7 langues (FR, EN, ES, PT, DE, AR, ZH).
 
-- 🎮 Niveaux infinis à difficulté progressive (barrières fixes, oscillantes, clignotantes, longues)
-- 🌍 7 langues : FR, EN, ES, PT, DE, AR (de droite à gauche), ZH, détectées automatiquement
-- 💎 Gratuit avec boutique (apparences, boucliers, packs de gemmes, suppression des pubs)
-- 👑 Premium : 2,99 €/mois ou 19,99 €/an (−44 %)
-- 🎁 Récompense quotidienne sur 7 jours, 5 vies rechargeables, combos, « Frôlé ! »
-- 📱 PWA installable et jouable hors ligne, prête à être emballée avec Capacitor
+| Jeu | Genre | Dossier | Conception |
+|---|---|---|---|
+| **TRIO RUSH** ⭐ | Roguelite « survivor » néon : on bouge avec le pouce, le héros tire seul, on choisit 1 bonus sur 3, un boss à chaque étape | [`trio-rush/`](trio-rush/index.html) | [`docs/TRIO_RUSH_DESIGN.md`](docs/TRIO_RUSH_DESIGN.md) |
+| **TRIORBIT** | Arcade à une touche sur 3 anneaux, niveaux de plus en plus rapides | [`index.html`](index.html) | [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md) |
 
-## Lancer le jeu
+## Lancer un jeu
 
-Aucune installation : ouvrez `index.html` dans un navigateur, ou servez le dossier :
+Aucune installation : ouvrez le fichier `index.html` du jeu dans un navigateur, ou servez le dossier :
 
 ```bash
 npx serve .
+# TRIORBIT  → http://localhost:3000/
+# TRIO RUSH → http://localhost:3000/trio-rush/
 ```
 
-## Fichiers
+Chaque jeu est une PWA : installable sur l'écran d'accueil, jouable hors ligne et prête à être emballée avec Capacitor pour Google Play et l'App Store.
 
-| Fichier | Rôle |
-|---|---|
-| `index.html` | Tout le jeu (moteur, rendu, interface, traductions, boutique) |
-| `manifest.webmanifest`, `sw.js`, `icon.svg` | Installation sur l'écran d'accueil et jeu hors ligne |
-| `docs/GAME_DESIGN.md` | Analyse des jeux à succès, conception, économie, feuille de route |
-
-> ⚠️ Les paiements et les publicités sont **simulés** (mode démo). Voir `docs/GAME_DESIGN.md` §4 pour les brancher sur RevenueCat (Google Play / App Store) et AdMob.
+> ⚠️ Les paiements et les publicités sont **simulés** (mode démo). Voir `docs/GAME_DESIGN.md` §4 pour les brancher sur RevenueCat et AdMob.

@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070914">
+<title>TRIO RUSH — TRIO COMMUNICATION</title>
+<meta name="claude:search" content="TRIO RUSH is a neon roguelite survivor arcade game for mobile: drag a thumb to move a hero who fires automatically at swarms of geometric monsters, collect crystals, and choose one of three upgrades at every level up. Each stage ends with a boss. Includes three heroes, permanent upgrades, a shop, daily rewards, a premium subscription demo and seven languages. Similar to bullet-heaven and auto-shooter games.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#070914;--card:rgba(16,20,44,.94);--line:rgba(255,255,255,.12);--txt:#f1f4ff;--mut:#98a2cf;--a:#00f0ff;--b:#ff2e88;--c:#ffd23f;--ok:#39ff88}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Arabic","Noto Sans SC",sans-serif;touch-action:none}
+canvas{position:fixed;inset:0;display:block}
+#ui{position:fixed;inset:0;z-index:3;pointer-events:none;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px)}
+.scr{pointer-events:auto;width:100%;max-width:430px;max-height:100%;overflow-y:auto;text-align:center;animation:pop .22s ease-out}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px 18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+@keyframes pop{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.logo{font-size:52px;font-weight:900;font-style:italic;letter-spacing:1px;line-height:.95;background:linear-gradient(100deg,var(--a) 10%,#fff 50%,var(--b) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 22px rgba(0,240,255,.35))}
+.by{color:var(--mut);font-size:12px;letter-spacing:2px;margin:8px 0 14px}
+h2{font-size:26px;margin-bottom:10px}
+h3{font-size:13px;color:var(--mut);letter-spacing:1px;margin:16px 0 8px;text-align:start}
+p.mut{color:var(--mut);font-size:14px;line-height:1.45}
+.stats{display:flex;gap:8px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:7px 12px;font-weight:800;font-size:15px}
+.stat small{display:block;color:var(--mut);font-weight:500;font-size:11px}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px 16px;font-size:18px;font-weight:800;color:#06101a;background:linear-gradient(90deg,var(--a),#7ff8ff);cursor:pointer;margin-top:10px;font-family:inherit;box-shadow:0 6px 26px rgba(0,240,255,.28)}
+.btn:active{transform:scale(.97)}
+.btn.big{font-size:23px;padding:19px;font-style:italic}
+.btn.alt{background:rgba(255,255,255,.08);color:var(--txt);border:1px solid var(--line);box-shadow:none}
+.btn.gold{background:linear-gradient(90deg,#ffd23f,#ff9a1f);box-shadow:0 6px 26px rgba(255,190,40,.3)}
+.btn.pink{background:linear-gradient(90deg,var(--b),#ff7ab8);color:#fff;box-shadow:0 6px 26px rgba(255,46,136,.3)}
+.btn[disabled]{opacity:.38;pointer-events:none}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.hero{display:flex;align-items:center;gap:12px;text-align:start;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:12px;margin-top:10px}
+.hero.sel{border-color:var(--a);box-shadow:0 0 0 2px rgba(0,240,255,.3) inset}
+.orb{width:46px;height:46px;border-radius:50%;flex:none;box-shadow:0 0 18px currentColor;position:relative}
+.orb::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;top:10px;left:11px;opacity:.9}
+.hero .info{flex:1}.hero b{font-size:17px}.hero small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.hero .btn{width:auto;margin:0;padding:9px 14px;font-size:14px;border-radius:12px}
+.up{display:flex;align-items:center;gap:12px;text-align:start;background:rgba(255,255,255,.05);border:2px solid var(--line);border-radius:20px;padding:14px;margin-top:10px;cursor:pointer;animation:pop .3s ease-out backwards}
+.up:nth-child(2){animation-delay:.07s}.up:nth-child(3){animation-delay:.14s}
+.up:active{transform:scale(.97)}
+.up .ic{font-size:34px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:rgba(255,255,255,.07);flex:none}
+.up b{font-size:18px}.up small{display:block;color:var(--mut);font-size:13px}
+.up .d{font-weight:900;color:var(--ok);font-size:18px;margin-inline-start:auto;white-space:nowrap}
+.up.r1{border-color:#3d9bff}.up.r2{border-color:#c06bff;box-shadow:0 0 22px rgba(192,107,255,.25)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.item{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.item .nm{font-weight:800;font-size:15px}
+.item .btn{margin-top:2px;padding:8px;font-size:14px;border-radius:12px}
+.tag{font-size:11px;font-weight:800;background:var(--b);color:#fff;border-radius:999px;padding:2px 8px}
+.offer{background:linear-gradient(135deg,rgba(255,46,136,.25),rgba(0,240,255,.15));border:1px solid rgba(255,46,136,.5);border-radius:18px;padding:12px;margin-top:10px;display:flex;align-items:center;gap:10px;text-align:start}
+.offer .btn{width:auto;margin:0;padding:10px 14px;font-size:15px}
+.plan{border:2px solid var(--line);border-radius:18px;padding:14px;margin-top:10px;cursor:pointer;text-align:start;position:relative;background:rgba(255,255,255,.04)}
+.plan.sel{border-color:var(--c);background:rgba(255,210,63,.08)}
+.plan b{font-size:18px}.plan .pr{float:inline-end;font-weight:800;font-size:18px}
+.plan .tag{position:absolute;top:-10px;inset-inline-end:14px;background:var(--c);color:#06101a}
+ul.perks{list-style:none;text-align:start;margin:6px 0 4px}
+ul.perks li{padding:5px 0;font-size:15px}
+ul.perks li::before{content:"✦ ";color:var(--c)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0}
+.day{border:1px solid var(--line);border-radius:10px;padding:6px 2px;font-size:10px;color:var(--mut)}
+.day b{display:block;color:var(--txt);font-size:12px}
+.day.done{opacity:.45}.day.now{border-color:var(--c);background:rgba(255,210,63,.12);color:var(--c)}
+.langs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.langs .btn{margin:0;padding:10px;font-size:15px}
+.set{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.set .btn{width:auto;margin:0;padding:8px 16px;font-size:14px}
+.meta{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);text-align:start}
+.meta .ic{font-size:26px}.meta .info{flex:1}.meta small{color:var(--mut);display:block}
+.pips{display:flex;gap:3px;margin-top:5px}.pips i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.12)}.pips i.on{background:var(--a)}
+.meta .btn{width:auto;margin:0;padding:8px 12px;font-size:14px}
+.big-n{font-size:46px;font-weight:900;margin:4px 0}
+.demo{font-size:12px;color:var(--mut);margin-top:12px;line-height:1.4}
+.adbox{height:180px;border-radius:16px;background:repeating-linear-gradient(45deg,#141a3a,#141a3a 12px,#1a2148 12px,#1a2148 24px);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:var(--mut);margin:12px 0}
+#hud{position:fixed;inset:0;z-index:2;pointer-events:none;display:none}
+#hud.on{display:block}
+#pz{position:absolute;top:calc(env(safe-area-inset-top) + 30px);inset-inline-start:12px;pointer-events:auto}
+#ultB{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 26px);inset-inline-end:20px;width:84px;height:84px;border-radius:50%;border:3px solid #fff;font-weight:900;font-size:13px;color:#fff;background:radial-gradient(circle,var(--b),#7a0f45);box-shadow:0 0 30px var(--b);pointer-events:auto;display:none;animation:pulse 0.9s infinite;font-family:inherit}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.ibtn{border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--txt);border-radius:14px;width:44px;height:44px;font-size:18px;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);transform:translateX(-50%);background:#fff;color:#06101a;font-weight:800;padding:10px 18px;border-radius:999px;z-index:9;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud"><button class="ibtn" id="pz" data-a="pause" aria-label="pause">⏸</button><button id="ultB" data-a="ult">ULT</button></div>
+<div id="ui"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+{
+/* =========================================================
+   TRIO RUSH — un jeu TRIO COMMUNICATION
+   Roguelite « survivor » : on bouge avec le pouce, le héros
+   tire seul, à chaque niveau on choisit 1 bonus sur 3.
+   ========================================================= */
+
+// ---------- Traductions ----------
+const LANGS={fr:'Français',en:'English',es:'Español',pt:'Português',de:'Deutsch',ar:'العربية',zh:'中文'};
+const K=['play','stage','shop','premium','settings','heroes','upgrades','best','hint','gameOver','revive','reviveCoins','watchAd','retry','menu','stageClear','next','energy','noEnergy','nextEnergy','refill','packs','buy','select','selected','premTitle','perks','monthly','yearly','perMonth','perYear','save','trial','subscribe','restore','active','language','sound','vibration','on','off','dailyTitle','dayN','claim','close','paused','resume','ad','demo','bought','notEnough','by','newRecord','kills','time','removeAds','confirm','cancel','owned','levelUp','bossWarn','ult','starter','starterDesc','coins','lvl','premOnly','restored','greed','up','freeRevive','tapAny'];
+const RAW={
+fr:['Jouer','Étape','Boutique','Premium','Réglages','Héros','Améliorations','Record','Glissez le doigt n’importe où pour bouger. Votre héros tire tout seul. À chaque niveau, choisissez 1 bonus sur 3 !','Vaincu !','Revenir au combat ?','Revivre (150 🪙)','Regarder une pub','Rejouer','Menu','Étape réussie !','Étape suivante','Énergie','Plus d’énergie','Prochaine énergie dans','Recharger (200 🪙)','Pièces','Acheter','Choisir','Choisi','TRIO RUSH Premium',['Énergie illimitée','Zéro publicité','Pièces ×2','Héroïne Nova incluse','1 résurrection gratuite par partie'],'Mensuel','Annuel','/mois','/an','-50 %','7 jours gratuits','S’abonner','Restaurer les achats','Premium actif jusqu’au','Langue','Son','Vibration','Oui','Non','Récompense du jour','Jour {n}','Récupérer','Fermer','Pause','Reprendre','Publicité','Mode démo : aucun paiement réel. Sera relié à Google Play / App Store.','Achat réussi !','Pas assez de pièces','un jeu TRIO COMMUNICATION','Nouveau record !','Éliminés','Temps','Supprimer les pubs','Confirmer','Annuler','Possédé','NIVEAU SUPÉRIEUR · choisissez 1 sur 3','BOSS EN APPROCHE !','ULTIME','Pack de démarrage','Héros Blaze + 2 000 🪙 · offre unique','Pièces','Niv.','Réservé Premium','Achats restaurés','Fortune',['Puissance','Cadence','Tir multiple','Perforation','Vitesse','Vie max','Lames orbitales','Éclair en chaîne','Aimant','Critique','Onde de choc','Régénération'],'Revivre gratuitement 👑','Touchez pour continuer'],
+en:['Play','Stage','Shop','Premium','Settings','Heroes','Upgrades','Best','Drag your thumb anywhere to move. Your hero shoots on its own. At every level up, pick 1 of 3 boosts!','Defeated!','Back into the fight?','Revive (150 🪙)','Watch an ad','Retry','Menu','Stage cleared!','Next stage','Energy','Out of energy','Next energy in','Refill (200 🪙)','Coins','Buy','Select','Selected','TRIO RUSH Premium',['Unlimited energy','No ads','×2 coins','Nova hero included','1 free revive per run'],'Monthly','Yearly','/month','/year','-50%','7-day free trial','Subscribe','Restore purchases','Premium active until','Language','Sound','Vibration','On','Off','Daily reward','Day {n}','Claim','Close','Paused','Resume','Advertisement','Demo mode: no real payment. Will be connected to Google Play / App Store.','Purchase successful!','Not enough coins','a TRIO COMMUNICATION game','New record!','Kills','Time','Remove ads','Confirm','Cancel','Owned','LEVEL UP · pick 1 of 3','BOSS INCOMING!','ULTIMATE','Starter pack','Blaze hero + 2,000 🪙 · one-time offer','Coins','Lv.','Premium only','Purchases restored','Fortune',['Power','Fire rate','Multishot','Pierce','Speed','Max HP','Orbit blades','Chain lightning','Magnet','Critical','Shockwave','Regeneration'],'Free revive 👑','Tap to continue'],
+es:['Jugar','Etapa','Tienda','Premium','Ajustes','Héroes','Mejoras','Récord','Desliza el dedo en cualquier lugar para moverte. Tu héroe dispara solo. ¡En cada nivel elige 1 de 3 mejoras!','¡Derrotado!','¿Volver a la lucha?','Revivir (150 🪙)','Ver un anuncio','Reintentar','Menú','¡Etapa superada!','Siguiente etapa','Energía','Sin energía','Próxima energía en','Recargar (200 🪙)','Monedas','Comprar','Elegir','Elegido','TRIO RUSH Premium',['Energía ilimitada','Sin anuncios','Monedas ×2','Heroína Nova incluida','1 resurrección gratis por partida'],'Mensual','Anual','/mes','/año','-50 %','7 días gratis','Suscribirse','Restaurar compras','Premium activo hasta','Idioma','Sonido','Vibración','Sí','No','Recompensa diaria','Día {n}','Recoger','Cerrar','Pausa','Continuar','Publicidad','Modo demo: sin pago real. Se conectará a Google Play / App Store.','¡Compra realizada!','No tienes suficientes monedas','un juego de TRIO COMMUNICATION','¡Nuevo récord!','Eliminados','Tiempo','Quitar anuncios','Confirmar','Cancelar','Comprado','¡SUBES DE NIVEL! · elige 1 de 3','¡LLEGA EL JEFE!','DEFINITIVA','Pack de inicio','Héroe Blaze + 2.000 🪙 · oferta única','Monedas','Nv.','Solo Premium','Compras restauradas','Fortuna',['Poder','Cadencia','Disparo múltiple','Perforación','Velocidad','Vida máx.','Cuchillas orbitales','Rayo en cadena','Imán','Crítico','Onda expansiva','Regeneración'],'Revivir gratis 👑','Toca para continuar'],
+pt:['Jogar','Fase','Loja','Premium','Configurações','Heróis','Melhorias','Recorde','Arraste o dedo em qualquer lugar para mover. Seu herói atira sozinho. A cada nível, escolha 1 de 3 bônus!','Derrotado!','Voltar à luta?','Reviver (150 🪙)','Ver um anúncio','Tentar de novo','Menu','Fase concluída!','Próxima fase','Energia','Sem energia','Próxima energia em','Recarregar (200 🪙)','Moedas','Comprar','Escolher','Escolhido','TRIO RUSH Premium',['Energia ilimitada','Sem anúncios','Moedas ×2','Heroína Nova incluída','1 reviver grátis por partida'],'Mensal','Anual','/mês','/ano','-50%','7 dias grátis','Assinar','Restaurar compras','Premium ativo até','Idioma','Som','Vibração','Sim','Não','Recompensa diária','Dia {n}','Pegar','Fechar','Pausa','Continuar','Publicidade','Modo demo: nenhum pagamento real. Será conectado ao Google Play / App Store.','Compra concluída!','Moedas insuficientes','um jogo TRIO COMMUNICATION','Novo recorde!','Abates','Tempo','Remover anúncios','Confirmar','Cancelar','Adquirido','SUBIU DE NÍVEL · escolha 1 de 3','O CHEFE ESTÁ CHEGANDO!','SUPREMO','Pacote inicial','Herói Blaze + 2.000 🪙 · oferta única','Moedas','Nv.','Só Premium','Compras restauradas','Fortuna',['Poder','Cadência','Tiro múltiplo','Perfuração','Velocidade','Vida máx.','Lâminas orbitais','Raio em cadeia','Ímã','Crítico','Onda de choque','Regeneração'],'Reviver grátis 👑','Toque para continuar'],
+de:['Spielen','Etappe','Shop','Premium','Einstellungen','Helden','Upgrades','Rekord','Ziehe den Daumen irgendwo, um dich zu bewegen. Dein Held schießt automatisch. Wähle bei jedem Levelaufstieg 1 von 3 Boosts!','Besiegt!','Zurück in den Kampf?','Wiederbeleben (150 🪙)','Werbung ansehen','Nochmal','Menü','Etappe geschafft!','Nächste Etappe','Energie','Keine Energie','Nächste Energie in','Auffüllen (200 🪙)','Münzen','Kaufen','Wählen','Gewählt','TRIO RUSH Premium',['Unbegrenzte Energie','Keine Werbung','×2 Münzen','Heldin Nova inklusive','1 kostenlose Wiederbelebung pro Runde'],'Monatlich','Jährlich','/Monat','/Jahr','-50 %','7 Tage gratis','Abonnieren','Käufe wiederherstellen','Premium aktiv bis','Sprache','Ton','Vibration','An','Aus','Tägliche Belohnung','Tag {n}','Abholen','Schließen','Pause','Weiter','Werbung','Demo-Modus: keine echte Zahlung. Wird mit Google Play / App Store verbunden.','Kauf erfolgreich!','Nicht genug Münzen','ein Spiel von TRIO COMMUNICATION','Neuer Rekord!','Besiegt','Zeit','Werbung entfernen','Bestätigen','Abbrechen','Gekauft','LEVEL UP · wähle 1 von 3','BOSS NAHT!','ULTIMATIV','Starterpaket','Held Blaze + 2.000 🪙 · einmaliges Angebot','Münzen','Lv.','Nur Premium','Käufe wiederhergestellt','Glück',['Kraft','Feuerrate','Mehrfachschuss','Durchschlag','Tempo','Max. LP','Orbitklingen','Kettenblitz','Magnet','Kritisch','Schockwelle','Regeneration'],'Gratis wiederbeleben 👑','Tippe zum Fortfahren'],
+ar:['العب','المرحلة','المتجر','بريميوم','الإعدادات','الأبطال','التطويرات','الأفضل','اسحب إصبعك في أي مكان للتحرك. بطلك يطلق النار تلقائيًا. عند كل مستوى اختر معززًا واحدًا من 3!','هُزمت!','العودة إلى المعركة؟','إحياء (150 🪙)','شاهد إعلانًا','أعد المحاولة','القائمة','اجتزت المرحلة!','المرحلة التالية','الطاقة','نفدت الطاقة','طاقة جديدة بعد','إعادة الملء (200 🪙)','العملات','شراء','اختيار','مختار','TRIO RUSH بريميوم',['طاقة غير محدودة','بدون إعلانات','عملات ×2','البطلة نوفا مضمّنة','إحياء مجاني واحد في كل جولة'],'شهري','سنوي','/شهر','/سنة','-50%','7 أيام مجانًا','اشترك','استعادة المشتريات','بريميوم مفعّل حتى','اللغة','الصوت','الاهتزاز','تشغيل','إيقاف','مكافأة اليوم','اليوم {n}','استلام','إغلاق','إيقاف مؤقت','استئناف','إعلان','وضع تجريبي: لا يوجد دفع حقيقي. سيتم الربط مع Google Play / App Store.','تم الشراء بنجاح!','عملات غير كافية','لعبة من TRIO COMMUNICATION','رقم قياسي جديد!','القتلى','الوقت','إزالة الإعلانات','تأكيد','إلغاء','مملوك','مستوى جديد · اختر 1 من 3','الزعيم قادم!','الضربة القصوى','حزمة البداية','البطل بليز + 2000 🪙 · عرض لمرة واحدة','العملات','مستوى','لمشتركي بريميوم','تمت استعادة المشتريات','الحظ',['القوة','سرعة الإطلاق','طلقات متعددة','الاختراق','السرعة','الصحة القصوى','شفرات مدارية','برق متسلسل','المغناطيس','ضربة حرجة','موجة صدمة','التجدد'],'إحياء مجاني 👑','المس للمتابعة'],
+zh:['开始','关卡','商店','高级版','设置','英雄','强化','最佳','在屏幕任意位置拖动手指移动，英雄会自动射击。每次升级从 3 个强化中选 1 个！','被击败！','重返战斗？','复活（150 🪙）','观看广告','重试','菜单','关卡通过！','下一关','体力','体力已用完','下次恢复','补满（200 🪙）','金币','购买','选择','已选择','TRIO RUSH 高级版',['无限体力','无广告','金币×2','包含英雄 Nova','每局 1 次免费复活'],'月度','年度','/月','/年','-50%','免费试用7天','订阅','恢复购买','高级版有效期至','语言','声音','振动','开','关','每日奖励','第{n}天','领取','关闭','暂停','继续','广告','演示模式：不会真实扣款。将接入 Google Play / App Store。','购买成功！','金币不足','TRIO COMMUNICATION 出品','新纪录！','击杀','时间','移除广告','确认','取消','已拥有','升级！· 三选一','首领来袭！','终极技能','新手礼包','英雄 Blaze + 2000 🪙 · 限购一次','金币','等级','高级版专享','已恢复购买','财运',['攻击力','射速','多重射击','穿透','移速','最大生命','环绕刀刃','连锁闪电','磁铁','暴击','冲击波','生命恢复'],'免费复活 👑','点击继续']
+};
+const I18N={};for(const l in RAW){I18N[l]={};K.forEach((k,i)=>I18N[l][k]=RAW[l][i]);}
+let T=I18N.fr;
+
+// ---------- Données de jeu ----------
+const HEROES=[
+  {id:'volt', name:'Volt', c:'#00f0ff', price:0,    mod:s=>{s.chain=1;},                       desc:()=>'⚖️ · ⚡ '+T.up[7]},
+  {id:'blaze',name:'Blaze',c:'#ff2e88', price:1500, mod:s=>{s.dmg*=1.3;s.maxHp*=0.8;s.multi=2;}, desc:()=>'⚔️ +30% · 🔱 ×2 · ❤️ −20%'},
+  {id:'nova', name:'Nova', c:'#ffd23f', price:4000, mod:s=>{s.speed*=1.2;s.orbs=2;s.magnet*=1.3;}, premium:true, desc:()=>'👟 +20% · 🌀 ×2 · 🧲 +30%'},
+];
+const UPS=[
+  {ic:'⚔️',max:8,d:'+25%', ap:s=>s.dmg*=1.25},
+  {ic:'🔥',max:8,d:'+20%', ap:s=>s.rate*=1.2},
+  {ic:'🔱',max:4,d:'+1',   ap:s=>s.multi++},
+  {ic:'🎯',max:4,d:'+1',   ap:s=>s.pierce++},
+  {ic:'👟',max:5,d:'+12%', ap:s=>s.speed*=1.12},
+  {ic:'❤️',max:6,d:'+25',  ap:(s,p)=>{s.maxHp+=25;p.hp=Math.min(s.maxHp,p.hp+25);}},
+  {ic:'🌀',max:5,d:'+1',   ap:s=>s.orbs++},
+  {ic:'⚡',max:5,d:'+1',   ap:s=>s.chain++},
+  {ic:'🧲',max:4,d:'+40%', ap:s=>s.magnet*=1.4},
+  {ic:'💢',max:5,d:'+10%', ap:s=>s.crit+=.1},
+  {ic:'💥',max:5,d:'+1',   ap:s=>s.nova++},
+  {ic:'💚',max:4,d:'+1/s', ap:s=>s.regen+=1},
+];
+const METAS=[{id:'power',ic:'⚔️',max:10,name:()=>T.up[0],d:'+8%'},{id:'vitality',ic:'❤️',max:10,name:()=>T.up[5],d:'+10'},{id:'greed',ic:'🪙',max:10,name:()=>T.greed,d:'+10%'}];
+const metaCost=l=>Math.round(120*Math.pow(1.45,l)/10)*10;
+const PACKS=[{id:'coins_1000',n:1000,price:0.99},{id:'coins_3000',n:3000,price:2.49,tag:'+20%'},{id:'coins_10000',n:10000,price:6.99,tag:'BEST'}];
+const NOADS={id:'remove_ads',price:2.99}, STARTER={id:'starter_pack',price:1.99};
+const PLANS={monthly:{id:'rush_premium_monthly',price:3.99,days:30},yearly:{id:'rush_premium_yearly',price:23.99,days:365}};
+const DAILY=[50,80,120,160,220,300,600];
+const REVIVE_PRICE=150, REFILL_PRICE=200, MAX_EN=5, EN_MS=15*60*1000, STAGE_T=75;
+
+// ---------- Sauvegarde ----------
+const KEY='triorush_v1';
+const DEF={coins:200,stage:1,best:1,bestKills:0,hero:'volt',owned:['volt'],meta:{power:0,vitality:0,greed:0},premium:0,plan:'',noAds:false,starter:false,energy:MAX_EN,enTs:Date.now(),lang:'',sound:true,vib:true,daily:{last:'',streak:0},runs:0,tutorial:true};
+let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){S=Object.assign({},DEF);}
+S.meta=Object.assign({},DEF.meta,S.meta);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const isPrem=()=>S.premium>Date.now();
+const adsOn=()=>!isPrem()&&!S.noAds;
+const owns=id=>S.owned.includes(id)||(id==='nova'&&isPrem());
+function setLang(l){if(!I18N[l])l='en';S.lang=l;T=I18N[l];document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';save();}
+setLang(S.lang||(navigator.language||'fr').slice(0,2).toLowerCase());
+const money=v=>{try{return new Intl.NumberFormat(S.lang,{style:'currency',currency:'EUR'}).format(v);}catch(e){return v.toFixed(2)+' €';}};
+const num=v=>{try{return new Intl.NumberFormat(S.lang).format(v);}catch(e){return String(v);}};
+const fmt=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+
+// ---------- Énergie ----------
+function regen(){
+  if(S.energy>=MAX_EN){S.energy=MAX_EN;S.enTs=Date.now();return;}
+  const n=Math.floor((Date.now()-S.enTs)/EN_MS);
+  if(n>0){S.energy=Math.min(MAX_EN,S.energy+n);S.enTs+=n*EN_MS;if(S.energy>=MAX_EN)S.enTs=Date.now();save();}
+}
+function nextEn(){const s=Math.max(0,Math.ceil((EN_MS-(Date.now()-S.enTs))/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+
+// ---------- Audio / haptique ----------
+let AC=null,lastSnd={};
+function snd(f,d=.08,type='sine',v=.06,slide=0,key){
+  if(!S.sound)return; const now=performance.now(); if(key){if(now-(lastSnd[key]||0)<45)return;lastSnd[key]=now;}
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+    o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
+    g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02);}catch(e){}
+}
+const buzz=ms=>{if(S.vib&&navigator.vibrate)try{navigator.vibrate(ms);}catch(e){}};
+
+// ---------- Canvas ----------
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W,H,SAFE=0;
+function resize(){const dpr=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+  SAFE=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;}
+addEventListener('resize',resize);resize();
+
+// ---------- État de partie ----------
+let G=null;
+const rand=(a,b)=>a+Math.random()*(b-a);
+const dist2=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2;
+const heroOf=()=>HEROES.find(h=>h.id===S.hero)||HEROES[0];
+
+function baseStats(){
+  const s={dmg:10,rate:2.2,multi:1,pierce:0,speed:190,maxHp:100,orbs:0,chain:0,magnet:115,crit:.05,nova:0,regen:0,bspd:560};
+  heroOf().mod(s);
+  s.dmg*=1+0.08*S.meta.power; s.maxHp=Math.round(s.maxHp+10*S.meta.vitality);
+  return s;
+}
+
+function startRun(stage){
+  regen();
+  if(!isPrem()&&S.energy<=0){show('noenergy');return;}
+  if(!isPrem()){if(S.energy>=MAX_EN)S.enTs=Date.now();S.energy--;}
+  S.runs++;save();
+  const st=baseStats(), WS=Math.max(1800,W+300,H+300);
+  G={stage,st,WS,t:0,state:'play',kills:0,coins:0,ups:UPS.map(()=>0),pending:0,revived:false,boss:null,bossSpawned:false,warn:0,
+     p:{x:WS/2,y:WS/2,r:14,hp:st.maxHp,inv:0,xp:0,lvl:1,ult:0,face:0,fire:0,chainT:0,novaT:0},
+     en:[],bul:[],eb:[],drops:[],fx:[],spawnT:0,cam:{x:0,y:0},flash:0,shake:0,events:[20,40,60]};
+  clearEnemiesNear(G.p,0);
+  show(null);document.getElementById('hud').classList.add('on');
+  if(S.tutorial){G.state='tut';show('tut');}
+}
+
+// ---------- Ennemis ----------
+const ETYPES={
+  grunt:  {r:13,hp:10,spd:72, c:'#ff3b5c',dmg:10,xp:1,shape:0},
+  runner: {r:10,hp:6, spd:128,c:'#ff9a1f',dmg:8, xp:1,shape:3},
+  tank:   {r:23,hp:48,spd:46, c:'#a66bff',dmg:18,xp:4,shape:4},
+  shooter:{r:14,hp:16,spd:60, c:'#2ee6a6',dmg:8, xp:2,shape:5},
+  splitter:{r:17,hp:24,spd:62,c:'#ff5fd2',dmg:12,xp:2,shape:6},
+};
+const xpNeed=l=>3+l*2+Math.floor(l*l*0.15);
+function hpMul(){return (1+0.45*(G.stage-1))*(1+G.t/STAGE_T*0.7);}
+function spawnEnemy(type,x,y){
+  if(G.en.length>=230)return;
+  const b=ETYPES[type],m=hpMul(),sp=Math.min(1.4,1+0.03*(G.stage-1));
+  if(x===undefined){const a=Math.random()*6.283,R=Math.hypot(W,H)/2+40;x=G.p.x+Math.cos(a)*R;y=G.p.y+Math.sin(a)*R;}
+  x=Math.max(20,Math.min(G.WS-20,x));y=Math.max(20,Math.min(G.WS-20,y));
+  G.en.push({type,x,y,r:b.r,hp:b.hp*m,max:b.hp*m,spd:b.spd*sp*rand(.9,1.1),c:b.c,dmg:b.dmg,xp:b.xp,shape:b.shape,flash:0,cd:rand(1,2.5),orbCd:0,wob:Math.random()*6});
+}
+function spawnBoss(){
+  const a=Math.random()*6.283,m=1+0.6*(G.stage-1);
+  G.boss={type:'boss',x:G.p.x+Math.cos(a)*320,y:G.p.y+Math.sin(a)*320,r:46,hp:900*m,max:900*m,spd:62,c:'#ff2e2e',dmg:25,xp:40,shape:8,flash:0,cd:3,dash:0,dashCd:5,orbCd:0,wob:0};
+  G.boss.x=Math.max(60,Math.min(G.WS-60,G.boss.x));G.boss.y=Math.max(60,Math.min(G.WS-60,G.boss.y));
+  G.en.push(G.boss);G.warn=2.5;snd(90,.8,'sawtooth',.1,-40);buzz([80,60,80]);
+}
+function pickType(){
+  const s=G.stage,t=G.t,r=Math.random();
+  if(s>=3&&r<.12)return'splitter';
+  if((s>=2&&t>15||t>50)&&r<.25)return'shooter';
+  if((s>=3||t>28)&&r<.38)return'tank';
+  if((s>=2||t>10)&&r<.6)return'runner';
+  return'grunt';
+}
+
+function clearEnemiesNear(c,R){G.en=G.en.filter(e=>e===G.boss||dist2(e,c)>R*R);}
+
+// ---------- Mise à jour ----------
+const joy={id:null,ox:0,oy:0,x:0,y:0};const keys={};
+function inputVec(){
+  let x=0,y=0;
+  if(keys.ArrowLeft||keys.a||keys.q)x--; if(keys.ArrowRight||keys.d)x++; if(keys.ArrowUp||keys.w||keys.z)y--; if(keys.ArrowDown||keys.s)y++;
+  if(x||y){const l=Math.hypot(x,y);return[x/l,y/l];}
+  if(joy.id!==null){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,l=Math.hypot(dx,dy);if(l>4){const k=Math.min(1,l/48)/l;return[dx*k,dy*k];}}
+  return[0,0];
+}
+
+function update(dt){
+  if(!G){menuT+=dt;return;}
+  updFx(dt);G.flash=Math.max(0,G.flash-dt*2);G.shake=Math.max(0,G.shake-dt*30);
+  if(G.state!=='play')return;
+  const p=G.p,st=G.st;
+  G.t+=dt;G.warn=Math.max(0,G.warn-dt);
+  // mouvement
+  const [vx,vy]=inputVec();
+  p.x=Math.max(p.r,Math.min(G.WS-p.r,p.x+vx*st.speed*dt));p.y=Math.max(p.r,Math.min(G.WS-p.r,p.y+vy*st.speed*dt));
+  p.inv=Math.max(0,p.inv-dt);p.hp=Math.min(st.maxHp,p.hp+st.regen*dt);
+  G.cam.x=Math.max(0,Math.min(G.WS-W,p.x-W/2));G.cam.y=Math.max(0,Math.min(G.WS-H,p.y-H/2));
+  // apparitions
+  if(G.t<STAGE_T||G.boss){
+    const rate=(1.5+G.t*0.04)*(1+0.22*(G.stage-1))*(G.boss?0.45:1);
+    G.spawnT+=dt*rate;
+    while(G.spawnT>=1){G.spawnT--;spawnEnemy(pickType());}
+  }
+  if(G.events.length&&G.t>=G.events[0]){G.events.shift();const n=14+G.stage*2;for(let i=0;i<n;i++){const a=i/n*6.283;spawnEnemy('grunt',p.x+Math.cos(a)*330,p.y+Math.sin(a)*330);}}
+  if(G.t>=STAGE_T&&!G.bossSpawned){G.bossSpawned=true;spawnBoss();}
+  // tir automatique
+  p.fire+=dt;
+  if(p.fire>=1/st.rate){
+    let tgt=null,bd=560*560;for(const e of G.en){const d=dist2(e,p);if(d<bd){bd=d;tgt=e;}}
+    if(tgt){p.fire=0;const a=Math.atan2(tgt.y-p.y,tgt.x-p.x);p.face=a;
+      for(let i=0;i<st.multi;i++){const aa=a+(i-(st.multi-1)/2)*0.13;
+        G.bul.push({x:p.x,y:p.y,vx:Math.cos(aa)*st.bspd,vy:Math.sin(aa)*st.bspd,pierce:st.pierce,life:1.1,hit:[]});}
+      snd(620,.04,'square',.018,-200,'shot');}
+    else p.fire=1/st.rate;
+  }
+  // balles
+  for(let i=G.bul.length-1;i>=0;i--){const b=G.bul[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
+    let dead=b.life<=0;
+    if(!dead)for(const e of G.en){if(e.dead||b.hit.includes(e))continue;const rr=e.r+5;if((e.x-b.x)**2+(e.y-b.y)**2<rr*rr){
+      b.hit.push(e);damage(e,st.dmg,true);if(b.pierce--<=0){dead=true;break;}}}
+    if(dead)G.bul.splice(i,1);}
+  // lames orbitales
+  if(st.orbs){const R=64;for(let k=0;k<st.orbs;k++){const a=G.t*3.6+k/st.orbs*6.283,ox=p.x+Math.cos(a)*R,oy=p.y+Math.sin(a)*R;
+    for(const e of G.en){if(e.dead||e.orbCd>G.t)continue;const rr=e.r+9;if((e.x-ox)**2+(e.y-oy)**2<rr*rr){e.orbCd=G.t+0.35;damage(e,st.dmg*0.7,false);}}}}
+  // éclair en chaîne
+  if(st.chain){p.chainT+=dt;if(p.chainT>=1.5){p.chainT=0;let from=p,hit=[];
+    for(let k=0;k<st.chain+1;k++){let nb=null,bd=(k?190:420)**2;for(const e of G.en){if(e.dead||hit.includes(e))continue;const d=dist2(e,from);if(d<bd){bd=d;nb=e;}}
+      if(!nb)break;hit.push(nb);G.fx.push({k:'bolt',x1:from.x,y1:from.y,x2:nb.x,y2:nb.y,l:.18});damage(nb,st.dmg*1.3,false);from=nb;}
+    if(hit.length)snd(1400,.06,'sawtooth',.03,-900,'zap');}}
+  // onde de choc
+  if(st.nova){p.novaT+=dt;const cd=Math.max(1.4,4.2-0.55*st.nova);if(p.novaT>=cd){p.novaT=0;const R=130+18*st.nova;
+    G.fx.push({k:'ring',x:p.x,y:p.y,r:10,R,l:.35,c:'#7ff8ff'});
+    for(const e of G.en)if(!e.dead&&dist2(e,p)<(R+e.r)**2)damage(e,st.dmg*1.6,false);snd(180,.25,'sine',.06,-100,'nova');}}
+  // ennemis
+  for(const e of G.en){
+    if(e.dead)continue;e.flash=Math.max(0,e.flash-dt);
+    let dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1,sp=e.spd;
+    if(e.type==='shooter'&&d<240)sp=-e.spd*0.6;
+    if(e.type==='boss'){
+      e.cd-=dt;e.dashCd-=dt;
+      if(e.cd<=0){e.cd=Math.max(1.6,3-0.15*G.stage);const n=14+G.stage*2,off=Math.random();for(let i=0;i<n;i++){const a=(i+off)/n*6.283;G.eb.push({x:e.x,y:e.y,vx:Math.cos(a)*190,vy:Math.sin(a)*190,r:7,l:4,dmg:12});}snd(240,.15,'square',.05,-120);}
+      if(e.dashCd<=0){e.dashCd=5;e.dash=0.55;}
+      if(e.dash>0){e.dash-=dt;sp=e.spd*4;}
+    }
+    if(e.type==='shooter'){e.cd-=dt;if(e.cd<=0&&d<420){e.cd=2.4;G.eb.push({x:e.x,y:e.y,vx:dx/d*220,vy:dy/d*220,r:6,l:3,dmg:e.dmg});}}
+    e.x+=dx/d*sp*dt;e.y+=dy/d*sp*dt;
+    if(d<e.r+p.r&&p.inv<=0)hurt(e.dmg);
+  }
+  // séparation simple
+  const E=G.en;for(let i=0;i<E.length;i++){const a=E[i];for(let j=i+1;j<E.length;j++){const b=E[j];const dx=b.x-a.x,dy=b.y-a.y,m=a.r+b.r;if(dx>m||dx<-m||dy>m||dy<-m)continue;const d=Math.hypot(dx,dy)||.1;if(d<m){const push=(m-d)/2/d;
+    if(a!==G.boss){a.x-=dx*push;a.y-=dy*push;}if(b!==G.boss){b.x+=dx*push;b.y+=dy*push;}}}}
+  G.en=G.en.filter(e=>!e.dead);
+  // balles ennemies
+  for(let i=G.eb.length-1;i>=0;i--){const b=G.eb[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt;
+    if(p.inv<=0&&(b.x-p.x)**2+(b.y-p.y)**2<(b.r+p.r-3)**2){hurt(b.dmg);G.eb.splice(i,1);continue;}
+    if(b.l<=0)G.eb.splice(i,1);}
+  // butin
+  const mag=st.magnet;
+  for(let i=G.drops.length-1;i>=0;i--){const o=G.drops[i];const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy)||1;
+    if(d<mag||o.pull){o.pull=true;const v=Math.min(900,260+o.v2);o.v2+=1400*dt;o.x+=dx/d*v*dt;o.y+=dy/d*v*dt;}
+    if(d<p.r+8){G.drops.splice(i,1);pickup(o);}}
+  if(G.state!=='play')return;
+  document.getElementById('ultB').style.display=p.ult>=100?'block':'none';
+}
+
+function damage(e,base,canCrit){
+  if(e.dead)return;
+  const crit=canCrit&&Math.random()<G.st.crit, v=base*(crit?2.2:1)*rand(.9,1.1);
+  e.hp-=v;e.flash=.08;
+  G.fx.push({k:'txt',x:e.x+rand(-8,8),y:e.y-e.r,t:Math.round(v),c:crit?'#ffd23f':'#fff',s:crit?20:14,l:.6});
+  if(e.hp<=0)kill(e);else snd(300,.03,'square',.015,0,'hit');
+}
+function kill(e){
+  e.dead=true;G.kills++;G.p.ult=Math.min(100,G.p.ult+(e.type==='boss'?0:1.4));
+  burst(e.x,e.y,e.c,e.type==='boss'?70:10);
+  const n=e.type==='boss'?20:1;
+  for(let i=0;i<n;i++)G.drops.push({k:'xp',x:e.x+rand(-e.r,e.r),y:e.y+rand(-e.r,e.r),v:e.type==='boss'?2:e.xp,v2:0});
+  if(Math.random()<(e.type==='boss'?1:0.14))G.drops.push({k:'coin',x:e.x+rand(-6,6),y:e.y+rand(-6,6),v:e.type==='boss'?60*G.stage:(1+(Math.random()*3|0)),v2:0});
+  if(Math.random()<0.015)G.drops.push({k:'heart',x:e.x,y:e.y,v:25,v2:0});
+  if(e.type==='splitter')for(let i=0;i<2;i++)spawnEnemy('runner',e.x+rand(-12,12),e.y+rand(-12,12));
+  snd(160+Math.random()*80,.07,'triangle',.035,-60,'kill');
+  if(e.type==='boss'){G.shake=18;G.flash=1;buzz([40,30,120]);setTimeout(stageClear,1300);G.state='bossdown';}
+}
+function hurt(d){
+  const p=G.p;p.hp-=d;p.inv=.6;G.shake=9;buzz(35);snd(110,.15,'sawtooth',.06,-40);
+  G.fx.push({k:'txt',x:p.x,y:p.y-20,t:'-'+d,c:'#ff3b5c',s:18,l:.7});
+  if(p.hp<=0){p.hp=0;G.state='dead';burst(p.x,p.y,heroOf().c,50);buzz([80,50,140]);setTimeout(()=>show('over'),900);}
+}
+function pickup(o){
+  const p=G.p;
+  if(o.k==='xp'){p.xp+=o.v;snd(900+Math.min(600,p.xp*6),.04,'sine',.02,0,'xp');
+    let need=xpNeed(p.lvl);while(p.xp>=need){p.xp-=need;p.lvl++;G.pending++;need=xpNeed(p.lvl);}
+    if(G.pending&&G.state==='play')levelUp();}
+  else if(o.k==='coin'){const m=(isPrem()?2:1)*(1+0.1*S.meta.greed);const v=Math.round(o.v*m);G.coins+=v;snd(1500,.06,'triangle',.04,200,'coin');}
+  else if(o.k==='heart'){p.hp=Math.min(G.st.maxHp,p.hp+o.v);snd(700,.12,'sine',.05,300);}
+}
+function levelUp(){
+  G.state='levelup';G.pending--;snd(523,.1,'triangle',.06);setTimeout(()=>snd(784,.15,'triangle',.06),90);buzz(20);
+  const avail=UPS.map((u,i)=>i).filter(i=>G.ups[i]<UPS[i].max);
+  for(let i=avail.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[avail[i],avail[j]]=[avail[j],avail[i]];}
+  G.choices=avail.slice(0,3).map(i=>({i,r:Math.random()<.12?2:Math.random()<.3?1:0}));
+  show('levelup');
+}
+function choose(idx){
+  const c=G.choices[idx];if(!c)return;
+  const times=c.r===2?2:1; // carte épique : bonus appliqué deux fois
+  for(let k=0;k<times&&G.ups[c.i]<UPS[c.i].max;k++){UPS[c.i].ap(G.st,G.p);G.ups[c.i]++;}
+  if(c.r===1)G.p.hp=Math.min(G.st.maxHp,G.p.hp+20);
+  show(null);G.state='play';
+  if(G.pending)levelUp();
+}
+function ultimate(){
+  if(!G||G.state!=='play'||G.p.ult<100)return;
+  G.p.ult=0;G.flash=1;G.shake=16;buzz([30,30,90]);snd(70,.7,'sawtooth',.12,-30);snd(1200,.5,'triangle',.05,-1000);
+  G.fx.push({k:'ring',x:G.p.x,y:G.p.y,r:20,R:Math.hypot(W,H),l:.5,c:'#ff2e88'});
+  for(const e of G.en){if(e.dead)continue;if(e===G.boss)damage(e,e.max*0.12,false);
+    else if(Math.abs(e.x-G.p.x)<W/2+40&&Math.abs(e.y-G.p.y)<H/2+40)kill(e);}
+  G.en=G.en.filter(e=>!e.dead);document.getElementById('ultB').style.display='none';
+}
+function stageClear(){
+  if(!G||G.state==='dead')return;
+  G.state='clear';const bonus=Math.round(80*G.stage*(isPrem()?2:1));G.bonus=bonus;
+  S.coins+=G.coins+bonus;G.record=G.kills>S.bestKills;if(G.record)S.bestKills=G.kills;
+  S.stage=Math.max(S.stage,G.stage+1);S.best=Math.max(S.best,G.stage);save();
+  [523,659,784,1046].forEach((f,i)=>setTimeout(()=>snd(f,.15,'triangle',.07),i*110));
+  show('clear');
+}
+function revive(){
+  G.revived=true;G.p.hp=G.st.maxHp;G.p.inv=2.5;G.eb=[];clearEnemiesNear(G.p,260);G.state='play';show(null);
+  G.fx.push({k:'ring',x:G.p.x,y:G.p.y,r:10,R:260,l:.4,c:'#39ff88'});
+}
+function endRun(){if(!G||G.ended)return;G.ended=true;S.coins+=G.coins;if(G.kills>S.bestKills)S.bestKills=G.kills;save();}
+
+// ---------- Effets ----------
+let PARTS=[],menuT=0;
+function burst(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=rand(60,300);PARTS.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rand(.3,.7),c,s:rand(2,5)});}if(PARTS.length>600)PARTS.splice(0,PARTS.length-600);}
+function updFx(dt){
+  PARTS=PARTS.filter(p=>(p.l-=dt)>0);for(const p of PARTS){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.92;p.vy*=.92;}
+  G.fx=G.fx.filter(f=>(f.l-=dt)>0);for(const f of G.fx){if(f.k==='txt')f.y-=40*dt;if(f.k==='ring')f.r+=(f.R-f.r)*Math.min(1,dt*10);}
+}
+
+// ---------- Rendu ----------
+function poly(x,y,r,n,rot){ctx.beginPath();for(let i=0;i<n;i++){const a=rot+i/n*6.283;ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);}ctx.closePath();}
+function drawGrid(cx,cy,ws){
+  ctx.fillStyle='#070914';ctx.fillRect(0,0,W,H);
+  const s=64;ctx.strokeStyle='rgba(90,120,255,.09)';ctx.lineWidth=1;ctx.beginPath();
+  for(let x=-((cx%s)+s)%s;x<W;x+=s){ctx.moveTo(x,0);ctx.lineTo(x,H);}
+  for(let y=-((cy%s)+s)%s;y<H;y+=s){ctx.moveTo(0,y);ctx.lineTo(W,y);}ctx.stroke();
+  if(ws){ctx.strokeStyle='rgba(255,46,136,.6)';ctx.lineWidth=4;ctx.strokeRect(-cx,-cy,ws,ws);}
+}
+function drawEnemy(e){
+  const wob=Math.sin(G.t*8+e.wob)*1.5,r=e.r+wob*.4;
+  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.16;ctx.fillStyle=e.c;ctx.beginPath();ctx.arc(e.x,e.y,r*1.7,0,6.283);ctx.fill();
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  ctx.fillStyle=e.flash>0?'#fff':e.c;
+  if(e.shape===0){ctx.beginPath();ctx.arc(e.x,e.y,r,0,6.283);}else poly(e.x,e.y,r,e.shape,e.type==='boss'?G.t:e.shape===4?Math.PI/4:-Math.PI/2);
+  ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.stroke();
+  // yeux
+  const a=Math.atan2(G.p.y-e.y,G.p.x-e.x),ex=Math.cos(a)*r*.25,ey=Math.sin(a)*r*.25,er=Math.max(2.5,r*.22);
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(e.x+ex-r*.3,e.y+ey-r*.15,er,0,6.283);ctx.arc(e.x+ex+r*.3,e.y+ey-r*.15,er,0,6.283);ctx.fill();
+  ctx.fillStyle='#120818';ctx.beginPath();ctx.arc(e.x+ex*1.4-r*.3,e.y+ey*1.4-r*.15,er*.5,0,6.283);ctx.arc(e.x+ex*1.4+r*.3,e.y+ey*1.4-r*.15,er*.5,0,6.283);ctx.fill();
+  if(e.type!=='boss'&&e.hp<e.max){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(e.x-r,e.y-r-8,r*2,3);ctx.fillStyle='#fff';ctx.fillRect(e.x-r,e.y-r-8,r*2*e.hp/e.max,3);}
+}
+function drawHero(x,y,c,t,face){
+  ctx.globalCompositeOperation='lighter';
+  const g=ctx.createRadialGradient(x,y,4,x,y,40);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.globalAlpha=.55;ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,40,0,6.283);ctx.fill();
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,14,0,6.283);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,14,face-.6,face+.6);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+Math.cos(face)*6,y+Math.sin(face)*6,4.5,0,6.283);ctx.fill();
+  ctx.strokeStyle=c;ctx.globalAlpha=.6;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y,22,8,t*2,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+}
+function draw(){
+  if(!G){drawMenuBg();return;}
+  const p=G.p;let cx=G.cam.x,cy=G.cam.y;
+  if(G.shake){cx+=rand(-G.shake,G.shake);cy+=rand(-G.shake,G.shake);}
+  drawGrid(cx,cy,G.WS);
+  ctx.save();ctx.translate(-cx,-cy);
+  // butin
+  for(const o of G.drops){
+    if(o.k==='xp'){ctx.fillStyle=o.v>2?'#7ff8ff':'#39ff88';poly(o.x,o.y,o.v>2?7:5,4,G.t*3);ctx.fill();}
+    else if(o.k==='coin'){ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(o.x,o.y,6,0,6.283);ctx.fill();ctx.fillStyle='#fff3b0';ctx.fillRect(o.x-1,o.y-3,2,6);}
+    else {ctx.fillStyle='#ff3b5c';ctx.font='18px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('❤',o.x,o.y);}
+  }
+  for(const e of G.en)drawEnemy(e);
+  // balles ennemies
+  ctx.fillStyle='#ff5a5a';for(const b of G.eb){ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.283);ctx.fill();}
+  ctx.fillStyle='#fff';for(const b of G.eb){ctx.beginPath();ctx.arc(b.x,b.y,b.r*.45,0,6.283);ctx.fill();}
+  // balles joueur
+  const hc=heroOf().c;
+  ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+  ctx.strokeStyle=hc;ctx.lineWidth=6;ctx.globalAlpha=.5;ctx.beginPath();for(const b of G.bul){ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.03,b.y-b.vy*.03);}ctx.stroke();
+  ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.globalAlpha=1;ctx.beginPath();for(const b of G.bul){ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.025,b.y-b.vy*.025);}ctx.stroke();
+  // orbes
+  for(let k=0;k<G.st.orbs;k++){const a=G.t*3.6+k/G.st.orbs*6.283,ox=p.x+Math.cos(a)*64,oy=p.y+Math.sin(a)*64;
+    ctx.fillStyle=hc;ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(ox,oy,14,0,6.283);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#fff';poly(ox,oy,8,3,a*2);ctx.fill();}
+  // effets
+  for(const f of G.fx){
+    if(f.k==='bolt'){ctx.strokeStyle='#bff6ff';ctx.lineWidth=3;ctx.globalAlpha=f.l/.18;ctx.beginPath();ctx.moveTo(f.x1,f.y1);
+      for(let i=1;i<6;i++){const t=i/6;ctx.lineTo(f.x1+(f.x2-f.x1)*t+rand(-9,9),f.y1+(f.y2-f.y1)*t+rand(-9,9));}ctx.lineTo(f.x2,f.y2);ctx.stroke();}
+    else if(f.k==='ring'){ctx.strokeStyle=f.c;ctx.lineWidth=6;ctx.globalAlpha=Math.min(1,f.l*3);ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.stroke();}
+  }
+  ctx.globalAlpha=1;
+  for(const q of PARTS){ctx.globalAlpha=Math.min(1,q.l*2.5);ctx.fillStyle=q.c;ctx.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s);}
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  if(G.state!=='dead'&&!(p.inv>0&&Math.floor(G.t*14)%2))drawHero(p.x,p.y,hc,G.t,p.face);
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const f of G.fx)if(f.k==='txt'){ctx.globalAlpha=Math.min(1,f.l*3);ctx.font=`900 ${f.s}px system-ui,sans-serif`;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillText(f.t,f.x+1,f.y+1);ctx.fillStyle=f.c;ctx.fillText(f.t,f.x,f.y);}
+  ctx.globalAlpha=1;ctx.restore();
+  if(G.flash){ctx.fillStyle=`rgba(255,255,255,${G.flash*.5})`;ctx.fillRect(0,0,W,H);}
+  if(p.hp<G.st.maxHp*.3&&G.state==='play'){const v=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.7);v.addColorStop(0,'rgba(255,0,40,0)');v.addColorStop(1,`rgba(255,0,40,${.25+.12*Math.sin(G.t*8)})`);ctx.fillStyle=v;ctx.fillRect(0,0,W,H);}
+  drawHud();
+  // joystick
+  if(joy.id!==null&&G.state==='play'){ctx.globalAlpha=.25;ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(joy.ox,joy.oy,48,0,6.283);ctx.stroke();
+    const [vx,vy]=inputVec();ctx.globalAlpha=.45;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(joy.ox+vx*48,joy.oy+vy*48,20,0,6.283);ctx.fill();ctx.globalAlpha=1;}
+}
+function drawHud(){
+  const p=G.p,top=(parseInt(getComputedStyle(document.body).paddingTop)||0)+8+safeTop;
+  // barre d'XP
+  const need=xpNeed(p.lvl);ctx.fillStyle='rgba(255,255,255,.1)';ctx.fillRect(0,safeTop,W,7);
+  const xg=ctx.createLinearGradient(0,0,W,0);xg.addColorStop(0,'#39ff88');xg.addColorStop(1,'#00f0ff');ctx.fillStyle=xg;ctx.fillRect(0,safeTop,W*Math.min(1,p.xp/need),7);
+  ctx.textBaseline='middle';
+  // vie
+  const hx=66,hw=Math.min(170,W*.4),hy=top+18;
+  ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(hx,hy,hw,14);ctx.fillStyle=p.hp<G.st.maxHp*.3?'#ff3b5c':'#39ff88';ctx.fillRect(hx,hy,hw*p.hp/G.st.maxHp,14);
+  ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1;ctx.strokeRect(hx,hy,hw,14);
+  ctx.fillStyle='#fff';ctx.font='800 11px system-ui';ctx.textAlign='center';ctx.fillText(Math.ceil(p.hp)+' / '+Math.round(G.st.maxHp),hx+hw/2,hy+7.5);
+  ctx.textAlign='left';ctx.font='800 13px system-ui';ctx.fillText(T.lvl+' '+p.lvl,hx,hy+30);
+  // droite : étape, temps, pièces
+  ctx.textAlign='right';ctx.font='900 16px system-ui';
+  const tl=Math.max(0,STAGE_T-G.t),ts=G.bossSpawned?'BOSS':Math.floor(tl/60)+':'+String(Math.floor(tl%60)).padStart(2,'0');
+  ctx.fillText(T.stage+' '+G.stage+' · '+ts,W-14,hy+6);
+  ctx.font='800 13px system-ui';ctx.fillStyle='#ffd23f';ctx.fillText('🪙 '+G.coins+'   ',W-14,hy+28);ctx.fillStyle='#fff';ctx.fillText('💀 '+G.kills,W-80,hy+28);
+  // ultime
+  if(p.ult<100){const r=26,x=W-20-42,y=H-safeBot-26-42;ctx.strokeStyle='rgba(255,255,255,.15)';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.stroke();
+    ctx.strokeStyle='#ff2e88';ctx.beginPath();ctx.arc(x,y,r,-Math.PI/2,-Math.PI/2+p.ult/100*6.283);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.7)';ctx.textAlign='center';ctx.font='800 11px system-ui';ctx.fillText(Math.floor(p.ult)+'%',x,y);}
+  // boss
+  if(G.boss&&!G.boss.dead){const bw=Math.min(W-40,380),bx=(W-bw)/2,by=top+76;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(bx,by,bw,12);ctx.fillStyle='#ff2e2e';ctx.fillRect(bx,by,bw*Math.max(0,G.boss.hp)/G.boss.max,12);
+    ctx.strokeStyle='#fff';ctx.strokeRect(bx,by,bw,12);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='900 12px system-ui';ctx.fillText('👹 BOSS',W/2,by-9);}
+  if(G.warn){ctx.globalAlpha=Math.min(1,G.warn)*(.6+.4*Math.sin(G.t*14));ctx.fillStyle='#ff2e2e';ctx.textAlign='center';ctx.font='900 30px system-ui';ctx.fillText(T.bossWarn,W/2,H*.3);ctx.globalAlpha=1;}
+}
+let safeTop=0,safeBot=0;
+{const d=document.createElement('div');d.style.cssText='position:fixed;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom)';document.body.appendChild(d);
+ const m=()=>{const r=d.getBoundingClientRect();safeTop=r.top;safeBot=innerHeight-r.bottom;};m();addEventListener('resize',m);}
+
+// fond animé du menu : le héros entouré de monstres
+function drawMenuBg(){
+  drawGrid(menuT*20,menuT*12,0);
+  const h=heroOf(),cx=W/2,cy=H*.5;
+  for(let i=0;i<9;i++){const a=menuT*.5+i/9*6.283,R=Math.min(W,H)*.42+Math.sin(menuT*2+i)*10,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R,
+    k=Object.values(ETYPES)[i%5];ctx.globalAlpha=.55;ctx.fillStyle=k.c;
+    if(k.shape===0){ctx.beginPath();ctx.arc(x,y,k.r,0,6.283);}else poly(x,y,k.r,k.shape,menuT);ctx.fill();}
+  ctx.globalAlpha=1;
+}
+
+let last=performance.now();
+function frame(now){const dt=Math.min(.033,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+
+// ---------- Entrées ----------
+cv.addEventListener('pointerdown',e=>{if(joy.id===null){joy.id=e.pointerId;joy.ox=joy.x=e.clientX;joy.oy=joy.y=e.clientY;}});
+addEventListener('pointermove',e=>{if(e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY;}});
+const up=e=>{if(e.pointerId===joy.id)joy.id=null;};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+addEventListener('keydown',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=true;
+  if(e.key===' ')ultimate();if(e.key==='Escape')pause();
+  if(G&&G.state==='levelup'&&['1','2','3'].includes(e.key))choose(+e.key-1);});
+addEventListener('keyup',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=false;});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+function pause(){if(!G||G.state!=='play')return;G.state='paused';joy.id=null;show('pause');}
+
+// ---------- Interface ----------
+const ui=document.getElementById('ui');let screen=null,timer=null,prev='menu',dailyShown=false;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800);}
+function today(d=0){const x=new Date(Date.now()+d*864e5);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate();}
+const canClaim=()=>S.daily.last!==today();
+const nextStreak=()=>S.daily.last===today(-1)?S.daily.streak%7+1:1;
+const enTxt=()=>isPrem()?'∞':S.energy+'/'+MAX_EN;
+const heroRow=(h,btn)=>`<div class="hero ${S.hero===h.id?'sel':''}"><div class="orb" style="background:${h.c};color:${h.c}"></div><div class="info"><b>${h.name}</b><small>${h.desc()}</small></div>${btn||''}</div>`;
+
+const V={
+  menu(){regen();const h=heroOf();
+    return `<div class="logo">TRIO<br>RUSH</div><div class="by">${T.by}</div>
+    <div class="stats"><div class="stat">🪙 ${num(S.coins)}<small>${T.coins}</small></div>
+      <div class="stat">⚡ ${enTxt()}<small>${!isPrem()&&S.energy<MAX_EN?`<span id="lt">${nextEn()}</span>`:T.energy}</small></div>
+      <div class="stat">🏆 ${S.best}<small>${T.best}</small></div></div>
+    ${heroRow(h,`<button class="btn alt" data-a="go" data-v="heroes">⇄</button>`)}
+    <button class="btn big" data-a="play">▶ ${T.play} · ${T.stage} ${S.stage}</button>
+    <div class="row"><button class="btn alt" data-a="go" data-v="meta">⬆️ ${T.upgrades}</button><button class="btn alt" data-a="go" data-v="shop">🛒 ${T.shop}</button></div>
+    <div class="row"><button class="btn gold" data-a="go" data-v="premium">👑 ${T.premium}${isPrem()?' ✓':''}</button><button class="btn alt" style="flex:.35" data-a="go" data-v="settings" aria-label="${T.settings}">⚙️</button></div>
+    ${canClaim()?`<button class="btn pink" data-a="go" data-v="daily">🎁 ${T.dailyTitle}</button>`:''}
+    ${!S.starter?`<div class="offer"><div style="font-size:30px">🎁</div><div style="flex:1"><b>${T.starter}</b><br><small style="color:var(--mut)">${T.starterDesc}</small></div><button class="btn pink" data-a="buyStarter">${money(STARTER.price)}</button></div>`:''}`;},
+  tut(){return `<div class="card"><div style="font-size:44px">👆</div><h2>TRIO RUSH</h2><p class="mut" style="font-size:16px">${T.hint}</p><button class="btn big" data-a="tutOk">${T.tapAny}</button></div>`;},
+  heroes(){return `<div class="card"><h2>${T.heroes}</h2><div class="stats"><div class="stat">🪙 ${num(S.coins)}</div></div>
+    ${HEROES.map(h=>{let b;if(S.hero===h.id)b=`<button class="btn alt" disabled>${T.selected}</button>`;else if(owns(h.id))b=`<button class="btn" data-a="pickHero" data-v="${h.id}">${T.select}</button>`;
+      else b=`<button class="btn ${h.premium?'gold':''}" data-a="buyHero" data-v="${h.id}">${num(h.price)} 🪙</button>`;
+      return heroRow(h,b)+(h.premium&&!owns(h.id)?`<small style="color:var(--c);display:block;text-align:end;margin-top:4px">👑 ${T.premOnly} · ${T.perks[3]}</small>`:'');}).join('')}
+    <button class="btn alt" data-a="go" data-v="menu">${T.close}</button></div>`;},
+  meta(){return `<div class="card"><h2>⬆️ ${T.upgrades}</h2><div class="stats"><div class="stat">🪙 ${num(S.coins)}</div></div>
+    ${METAS.map(m=>{const l=S.meta[m.id],c=metaCost(l);return `<div class="meta"><div class="ic">${m.ic}</div><div class="info"><b>${m.name()}</b> <small style="display:inline">${m.d} · ${T.lvl} ${l}/${m.max}</small>
+      <div class="pips">${Array.from({length:m.max},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div>
+      ${l>=m.max?'<b>MAX</b>':`<button class="btn" data-a="buyMeta" data-v="${m.id}" ${S.coins<c?'disabled':''}>${num(c)} 🪙</button>`}</div>`;}).join('')}
+    <button class="btn alt" data-a="go" data-v="menu">${T.close}</button></div>`;},
+  daily(){const n=nextStreak();return `<div class="card"><h2>🎁 ${T.dailyTitle}</h2>
+    <div class="days">${DAILY.map((g,i)=>`<div class="day ${i+1<n?'done':''} ${i+1===n?'now':''}">${fmt(T.dayN,{n:i+1})}<b>${g}</b>🪙</div>`).join('')}</div>
+    <button class="btn gold" data-a="claim">${T.claim} +${DAILY[n-1]} 🪙</button><button class="btn alt" data-a="go" data-v="menu">${T.close}</button></div>`;},
+  shop(){return `<div class="card"><h2>🛒 ${T.shop}</h2><div class="stats"><div class="stat">🪙 ${num(S.coins)}</div></div>
+    ${!S.starter?`<div class="offer"><div style="font-size:30px">🎁</div><div style="flex:1"><b>${T.starter}</b><br><small style="color:var(--mut)">${T.starterDesc}</small></div><button class="btn pink" data-a="buyStarter">${money(STARTER.price)}</button></div>`:''}
+    <h3>${T.packs}</h3><div class="grid">${PACKS.map(p=>`<div class="item">${p.tag?`<span class="tag">${p.tag}</span>`:''}<div class="nm">🪙 ${num(p.n)}</div><button class="btn" data-a="buyPack" data-v="${p.id}">${money(p.price)}</button></div>`).join('')}
+      <div class="item"><div class="nm">🚫 ${T.removeAds}</div>${S.noAds||isPrem()?`<button class="btn alt" disabled>${T.owned}</button>`:`<button class="btn" data-a="buyNoAds">${money(NOADS.price)}</button>`}</div></div>
+    <button class="btn gold" data-a="go" data-v="premium">👑 ${T.premTitle}</button>
+    <p class="demo">${T.demo}</p><button class="btn alt" data-a="back">${T.close}</button></div>`;},
+  premium(){const sel=V._plan||'yearly';
+    return `<div class="card"><div style="font-size:42px">👑</div><h2>${T.premTitle}</h2>
+    ${isPrem()?`<p class="mut" style="margin:6px 0">✅ ${T.active} ${new Date(S.premium).toLocaleDateString(S.lang)}</p>`:''}
+    <ul class="perks">${T.perks.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <div class="plan ${sel==='monthly'?'sel':''}" data-a="plan" data-v="monthly"><b>${T.monthly}</b><span class="pr">${money(PLANS.monthly.price)}<small>${T.perMonth}</small></span></div>
+    <div class="plan ${sel==='yearly'?'sel':''}" data-a="plan" data-v="yearly"><span class="tag">${T.save}</span><b>${T.yearly}</b><span class="pr">${money(PLANS.yearly.price)}<small>${T.perYear}</small></span><br><small style="color:var(--mut)">≈ ${money(PLANS.yearly.price/12)}${T.perMonth} · ${T.trial}</small></div>
+    <button class="btn gold big" data-a="subscribe">${T.subscribe}</button><button class="btn alt" data-a="restore">${T.restore}</button>
+    <p class="demo">${T.demo}</p><button class="btn alt" data-a="back">${T.close}</button></div>`;},
+  settings(){return `<div class="card"><h2>⚙️ ${T.settings}</h2>
+    <h3>${T.language}</h3><div class="langs">${Object.entries(LANGS).map(([k,v])=>`<button class="btn ${S.lang===k?'':'alt'}" data-a="lang" data-v="${k}">${v}</button>`).join('')}</div>
+    <div class="set"><span>🔊 ${T.sound}</span><button class="btn ${S.sound?'':'alt'}" data-a="tog" data-v="sound">${S.sound?T.on:T.off}</button></div>
+    <div class="set"><span>📳 ${T.vibration}</span><button class="btn ${S.vib?'':'alt'}" data-a="tog" data-v="vib">${S.vib?T.on:T.off}</button></div>
+    <p class="demo">TRIO RUSH v1.0 · © TRIO COMMUNICATION</p><button class="btn alt" data-a="go" data-v="menu">${T.close}</button></div>`;},
+  levelup(){return `<div><h2 style="text-shadow:0 0 20px #39ff88">⬆️ ${T.levelUp}</h2>
+    ${G.choices.map((c,k)=>{const u=UPS[c.i];return `<div class="up r${c.r}" data-a="choose" data-v="${k}"><div class="ic">${u.ic}</div><div><b>${T.up[c.i]}</b><small>${T.lvl} ${G.ups[c.i]+1}/${u.max}${c.r===2?' · ×2 ✨':c.r===1?' · +20 ❤️':''}</small></div><div class="d">${u.d}</div></div>`;}).join('')}</div>`;},
+  pause(){return `<div class="card"><h2>⏸ ${T.paused}</h2><div class="stats"><div class="stat">${T.stage} ${G.stage}</div><div class="stat">💀 ${G.kills}</div><div class="stat">🪙 ${G.coins}</div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0">${G.ups.map((n,i)=>n?`<span class="stat" style="font-size:13px">${UPS[i].ic} ${n}</span>`:'').join('')}</div>
+    <button class="btn big" data-a="resume">▶ ${T.resume}</button><button class="btn alt" data-a="quit">${T.menu}</button></div>`;},
+  over(){const fr=isPrem()&&!G.revived;return `<div class="card"><h2>💀 ${T.gameOver}</h2>
+    <div class="stats"><div class="stat">${G.kills}<small>${T.kills}</small></div><div class="stat">+${G.coins} 🪙<small>${T.coins}</small></div><div class="stat">${Math.floor(G.t)}s<small>${T.time}</small></div></div>
+    ${!G.revived?`<p class="mut">${T.revive}</p>${fr?`<button class="btn gold" data-a="revFree">${T.freeRevive}</button>`:`<button class="btn gold" data-a="revCoins" ${S.coins+G.coins<REVIVE_PRICE?'disabled':''}>${T.reviveCoins}</button><button class="btn pink" data-a="revAd">▶ ${T.watchAd}</button>`}`:''}
+    <div class="row"><button class="btn" data-a="retry">↻ ${T.retry}</button><button class="btn alt" data-a="quit">${T.menu}</button></div></div>`;},
+  clear(){return `<div class="card"><h2>🏆 ${T.stageClear}</h2>${G.record?`<p style="color:var(--c);font-weight:800">${T.newRecord}</p>`:''}
+    <div class="big-n">+${num(G.coins+G.bonus)} 🪙</div>
+    <div class="stats"><div class="stat">${G.kills}<small>${T.kills}</small></div><div class="stat">${G.p.lvl}<small>${T.lvl}</small></div></div>
+    <button class="btn big" data-a="next">▶ ${T.stage} ${G.stage+1}</button><button class="btn alt" data-a="quit">${T.menu}</button></div>`;},
+  noenergy(){return `<div class="card"><div style="font-size:42px">🔋</div><h2>${T.noEnergy}</h2><p class="mut">${T.nextEnergy} <b id="lt">${nextEn()}</b></p>
+    <button class="btn" data-a="refill" ${S.coins<REFILL_PRICE?'disabled':''}>${T.refill}</button>
+    <button class="btn gold" data-a="go" data-v="premium">👑 ${T.perks[0]}</button><button class="btn alt" data-a="go" data-v="menu">${T.menu}</button></div>`;},
+  ad(){return `<div class="card"><small style="color:var(--mut)">${T.ad}</small><div class="adbox">TRIO COMMUNICATION</div><p class="mut" id="adc">3</p></div>`;},
+  confirm(){const c=V._c;return `<div class="card"><h2>${c.title}</h2><div class="big-n" style="font-size:32px">${c.price}</div><p class="demo">${T.demo}</p>
+    <div class="row"><button class="btn alt" data-a="cNo">${T.cancel}</button><button class="btn gold" data-a="cOk">${T.confirm}</button></div></div>`;},
+};
+function show(name){
+  clearInterval(timer);
+  if(['shop','premium'].includes(name)&&!['shop','premium','confirm'].includes(screen))prev=screen||'menu';
+  screen=name;
+  const hud=document.getElementById('hud');
+  if(!G)hud.classList.remove('on');
+  if(!name){ui.innerHTML='';return;}
+  ui.innerHTML=`<div class="scr">${V[name]()}</div>`;
+  if(document.getElementById('lt'))timer=setInterval(()=>{regen();const el=document.getElementById('lt');if(!el)return;if(S.energy>=MAX_EN&&screen==='noenergy'){show('menu');return;}el.textContent=nextEn();},1000);
+}
+function goMenu(){G=null;joy.id=null;document.getElementById('hud').classList.remove('on');document.getElementById('ultB').style.display='none';show('menu');
+  if(!dailyShown&&canClaim()){dailyShown=true;show('daily');}}
+function pay(title,price,onOk){V._c={title,price,onOk,back:screen};show('confirm');}
+function showAd(cb){show('ad');let n=3;const iv=setInterval(()=>{n--;const e=document.getElementById('adc');if(e)e.textContent=n;if(n<=0){clearInterval(iv);cb();}},1000);}
+function maybeAd(cb){if(adsOn()&&S.runs>0&&S.runs%3===0){showAd(cb);}else cb();}
+
+const A={
+  play(){snd(520,.08,'triangle');startRun(S.stage);},
+  go(v){show(v);},back(){show(prev||'menu');},
+  tutOk(){S.tutorial=false;save();G.state='play';show(null);},
+  claim(){const n=nextStreak();S.coins+=DAILY[n-1];S.daily={last:today(),streak:n};save();snd(880,.15,'triangle');toast('+'+DAILY[n-1]+' 🪙');show('menu');},
+  pickHero(v){S.hero=v;save();show('heroes');},
+  buyHero(v){const h=HEROES.find(x=>x.id===v);if(S.coins<h.price){toast(T.notEnough);return;}S.coins-=h.price;S.owned.push(v);S.hero=v;save();snd(990,.12,'triangle');toast(T.bought);show('heroes');},
+  buyMeta(v){const c=metaCost(S.meta[v]);if(S.coins<c)return;S.coins-=c;S.meta[v]++;save();snd(990,.1,'triangle');show('meta');},
+  buyPack(v){const p=PACKS.find(x=>x.id===v);pay('🪙 '+num(p.n),money(p.price),()=>{S.coins+=p.n;});},
+  buyNoAds(){pay('🚫 '+T.removeAds,money(NOADS.price),()=>{S.noAds=true;});},
+  buyStarter(){pay('🎁 '+T.starter,money(STARTER.price),()=>{S.starter=true;S.coins+=2000;if(!S.owned.includes('blaze'))S.owned.push('blaze');});},
+  plan(v){V._plan=v;show('premium');},
+  subscribe(){const k=V._plan||'yearly',p=PLANS[k];pay('👑 '+(k==='yearly'?T.yearly:T.monthly),money(p.price)+(k==='yearly'?T.perYear:T.perMonth),()=>{S.premium=Math.max(Date.now(),S.premium)+p.days*864e5;S.plan=k;S.energy=MAX_EN;});},
+  restore(){toast(T.restored);},
+  cOk(){const c=V._c;c.onOk();save();snd(990,.12,'triangle');toast(T.bought);show(c.back);},
+  cNo(){show(V._c.back);},
+  lang(v){setLang(v);show('settings');},tog(v){S[v]=!S[v];save();show('settings');},
+  pause(){pause();},resume(){G.state='play';show(null);},
+  ult(){ultimate();},choose(v){choose(+v);},
+  quit(){if(G&&G.state!=='clear')endRun();maybeAd(goMenu);},
+  retry(){endRun();const s=G.stage;maybeAd(()=>startRun(s));},
+  next(){maybeAd(()=>startRun(S.stage));},
+  revFree(){revive();},
+  revCoins(){S.coins+=G.coins;G.coins=0;if(S.coins<REVIVE_PRICE)return;S.coins-=REVIVE_PRICE;save();revive();},
+  revAd(){showAd(revive);},
+  refill(){if(S.coins<REFILL_PRICE)return;S.coins-=REFILL_PRICE;S.energy=MAX_EN;S.enTs=Date.now();save();toast('⚡ '+MAX_EN);show('menu');},
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.stopPropagation();const f=A[b.dataset.a];if(f)f(b.dataset.v);});
+document.getElementById('hud').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.stopPropagation();});
+
+goMenu();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Accès pour les tests automatisés
+window.__rush={get G(){return G;},S,choose,ultimate,startRun};
+}
+</script>
+</body>
+</html>
