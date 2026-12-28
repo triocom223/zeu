@@ -4,7 +4,8 @@ Prototypes jouables, gratuits au téléchargement, avec achats intégrés et abo
 
 | Jeu | Genre | Dossier | Conception |
 |---|---|---|---|
-| **TRIO TOWN** ⭐ recommandé | Puzzle de circulation par couleur (chaque véhicule prend 3 passagers) + ville à reconstruire + mini-jeu de saut | [`trio-town/`](trio-town/index.html) | [`docs/RETRO_INGENIERIE.md`](docs/RETRO_INGENIERIE.md) |
+| **TRIO LUMIÈRE** ⭐ nouveau | Puzzle de lumière en 3D : miroirs, prisme qui sépare le blanc en rouge-vert-bleu, mélange des couleurs, ville à illuminer | [`trio-lumiere/`](trio-lumiere/index.html) | [`docs/TRIO_LUMIERE_DESIGN.md`](docs/TRIO_LUMIERE_DESIGN.md) |
+| TRIO TOWN | Puzzle de circulation par couleur + ville à reconstruire + mini-jeu de saut | [`trio-town/`](trio-town/index.html) | [`docs/RETRO_INGENIERIE.md`](docs/RETRO_INGENIERIE.md) |
 | TRIO RUSH | Roguelite « survivor » néon | [`trio-rush/`](trio-rush/index.html) | [`docs/TRIO_RUSH_DESIGN.md`](docs/TRIO_RUSH_DESIGN.md) |
 | TRIORBIT | Arcade à une touche sur 3 anneaux | [`index.html`](index.html) | [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md) |
 
@@ -14,7 +15,7 @@ Aucune installation : ouvrez le fichier `index.html` du jeu dans un navigateur, 
 
 ```bash
 npx serve .
-# TRIO TOWN → http://localhost:3000/trio-town/
+# TRIO LUMIÈRE → http://localhost:3000/trio-lumiere/
 ```
 
 Chaque jeu est une PWA (installable, jouable hors ligne), prête à être emballée avec Capacitor pour Google Play et l'App Store.
