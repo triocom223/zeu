@@ -1,0 +1,10 @@
+{
+  "name": "TRIO TOWN — TRIO COMMUNICATION",
+  "short_name": "TRIO TOWN",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#5ec2ff",
+  "theme_color": "#5ec2ff",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
